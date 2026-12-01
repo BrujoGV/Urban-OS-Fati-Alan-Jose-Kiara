@@ -1,0 +1,28 @@
+name: Urban OS CI
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ "feature/**", "feat/**", "fix/**", "docs/**" ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Ejecutar pruebas unitarias
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Verificar estado de integracion y flujo EPS
+        run: |
+          python main.py --status
+          python main.py --batch --dataset data/sample_data.json
